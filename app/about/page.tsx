@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useLanguage } from "@/context/LanguageContext";
+import Footer from "@/components/LandingPage/Footer";
 
 export default function About() {
   const { t } = useLanguage();
@@ -188,50 +189,8 @@ export default function About() {
         </div>
       </section>
 
-      {/* ==================== CLOSING CTA ==================== */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0">
-          <Image
-            src="/footer.jpg"
-            alt="Champ MMA training"
-            fill
-            className="object-cover"
-            sizes="100vw"
-          />
 
-          <div className="absolute inset-0 bg-black/65" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30" />
-        </div>
-
-        <div className="relative z-10 mx-auto max-w-7xl px-6 py-24 text-center sm:px-8 lg:px-12 lg:py-32">
-          <div className="mx-auto max-w-4xl">
-            <div className="mb-6 flex items-center justify-center gap-3">
-              <span className="h-px w-10 bg-amber-500" />
-
-              <span className="text-sm font-bold uppercase tracking-[0.25em] text-amber-500">
-                Champ MMA
-              </span>
-
-              <span className="h-px w-10 bg-amber-500" />
-            </div>
-
-            <h2 className="text-4xl font-black uppercase leading-tight tracking-tight sm:text-5xl lg:text-7xl">
-              {t.about.closing.title}
-            </h2>
-
-            <p className="mx-auto mt-6 max-w-2xl text-base leading-7 text-zinc-300 sm:text-lg sm:leading-8">
-              {t.about.closing.description}
-            </p>
-
-            <a
-              href="#contact"
-              className="mt-8 inline-flex bg-amber-500 px-8 py-4 text-sm font-black uppercase tracking-wider text-black transition-colors duration-300 hover:bg-amber-400"
-            >
-              {t.about.closing.button}
-            </a>
-          </div>
-        </div>
-      </section>
+      <Footer />
     </main>
   );
 }

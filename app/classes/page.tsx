@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Clock, Users, ArrowUpRight, Flame } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
-
+import Footer from "@/components/LandingPage/Footer";
 interface ScheduleSlot {
   time: string;
   discipline: string;
@@ -246,6 +246,7 @@ export default function Classes() {
           })}
         </div>
       </div>
+      <Footer />
     </section>
   );
 }
