@@ -1,301 +1,441 @@
-"use client";
 
-import { FormEvent, useState } from "react";
-import { ArrowUpRight, Check, Mail, MapPin, Phone } from "lucide-react";
-import { useLanguage } from "@/context/LanguageContext";
+"use client"
 
-export default function Contact() {
-  const { t } = useLanguage();
+import { useState, type FormEvent } from "react"
+import Image from "next/image"
+import {
+  ArrowRight,
+  CheckCircle2,
+  User,
+  Phone,
+  Mail,
+  MessageSquare,
+  Trophy,
+  ChevronRight,
+} from "lucide-react"
 
-  const [submitted, setSubmitted] = useState(false);
+// Google Forms configuration
+const GOOGLE_FORM_ID =
+  "1FAIpQLSdvi52HYoZbecE10u1A36mvpWwwgquXsw9ha6DyzzOFY1YF9Q"
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setSubmitted(true);
-  };
+const ENTRIES = {
+  name: "entry.1488002105",
+  phone: "entry.2037101787",
+  email: "entry.72513317",
+  class: "entry.1260222973",
+  time: "entry.310848442",
+  message: "entry.537175088",
+}
+
+const SCHEDULE_URL = "/schedule"
+
+export default function SignupPage() {
+  const [loading, setLoading] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
+  const [error, setError] = useState("")
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setLoading(true)
+    setError("")
+
+    const form = new FormData(e.currentTarget)
+    const data = new FormData()
+
+    data.append(ENTRIES.name, String(form.get("name") ?? ""))
+    data.append(ENTRIES.phone, String(form.get("phone") ?? ""))
+    data.append(ENTRIES.email, String(form.get("email") ?? ""))
+    data.append(ENTRIES.class, String(form.get("class") ?? ""))
+    data.append(ENTRIES.time, String(form.get("time") ?? ""))
+    data.append(ENTRIES.message, String(form.get("message") ?? ""))
+
+    try {
+      await fetch(
+        `https://docs.google.com/forms/d/e/${GOOGLE_FORM_ID}/formResponse`,
+        {
+          method: "POST",
+          body: data,
+          mode: "no-cors",
+        }
+      )
+
+      setSubmitted(true)
+    } catch {
+      setError("Something went wrong. Please try again.")
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const inputClass =
+    "w-full bg-white/5 border border-white/15 rounded-none p-4 text-sm text-white outline-none focus:border-white/70 placeholder:text-zinc-500 transition-colors"
+
+  const labelClass =
+    "text-[11px] font-bold uppercase tracking-widest text-zinc-400"
 
   return (
-    <main className="bg-black text-white">
+    <main className="relative min-h-screen bg-black text-white overflow-hidden selection:bg-white selection:text-black">
 
+      {/* Cinematic Background */}
+      <div className="fixed inset-0 z-0">
+        <Image
+          src="/vtt3.jpg"
+          alt="Vietnam Top Team MMA training"
+          fill
+          priority
+          className="object-cover opacity-40"
+        />
 
-      {/* ==================== CONTACT ==================== */}
-      <section className="px-6 py-20 sm:px-8 lg:px-12 lg:py-24">
-        <div className="mx-auto max-w-7xl">
-          <div className="grid gap-14 lg:grid-cols-[1fr_0.8fr] lg:gap-20">
-            {/* ==================== FORM ==================== */}
-            <div>
-              <div className="mb-10">
-                <div className="mb-5 flex items-center gap-3">
-                  <span className="h-px w-10 bg-amber-500" />
+        <div className="absolute inset-0 bg-black/60" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black via-black/85 to-black/50" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/40" />
+      </div>
 
-                  <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-500">
-                    {t.contact.form.label}
-                  </span>
-                </div>
+      {/* Content */}
+      <div className="relative z-10 min-h-screen flex flex-col">
 
-                <h2 className="text-3xl font-black uppercase tracking-tight sm:text-4xl">
-                  {t.contact.form.title}
-                </h2>
+        {/* Header */}
+        <header className="w-full border-b border-white/10">
+          <div className="max-w-7xl mx-auto px-6 py-6 flex items-center justify-between">
 
-                <p className="mt-4 max-w-xl text-sm leading-6 text-zinc-500 sm:text-base">
-                  {t.contact.form.description}
+            <a href="/" className="flex items-center gap-3 group">
+              <div className="w-10 h-10 border border-white/30 flex items-center justify-center group-hover:bg-white group-hover:text-black transition-colors">
+                <Trophy className="w-5 h-5" />
+              </div>
+
+              <div>
+                <p className="font-black tracking-widest uppercase text-sm">
+                  Vietnam Top Team
+                </p>
+                <p className="text-[9px] text-zinc-500 tracking-[0.25em] uppercase">
+                  MMA • BJJ • Muay Thai
                 </p>
               </div>
+            </a>
 
-              {submitted ? (
-                <div className="border border-amber-500/40 bg-zinc-950 p-8 sm:p-10">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-500 text-black">
-                    <Check size={22} strokeWidth={3} />
-                  </div>
+            <a
+              href="/"
+              className="text-[10px] font-bold tracking-widest uppercase text-zinc-400 hover:text-white transition-colors"
+            >
+              Back to home <ChevronRight className="inline w-3 h-3" />
+            </a>
+          </div>
+        </header>
 
-                  <h3 className="mt-6 text-2xl font-black uppercase">
-                    {t.contact.form.success.title}
-                  </h3>
+        {/* Main Layout */}
+        <div className="flex-1 flex items-center">
+          <div className="max-w-7xl w-full mx-auto px-6 py-12 md:py-20">
 
-                  <p className="mt-3 max-w-lg text-sm leading-6 text-zinc-400">
-                    {t.contact.form.success.description}
-                  </p>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  {/* Name */}
-                  <div>
-                    <label
-                      htmlFor="name"
-                      className="mb-2 block text-xs font-bold uppercase tracking-[0.15em] text-zinc-400"
-                    >
-                      {t.contact.form.name}
-                    </label>
+            <div className="grid lg:grid-cols-2 gap-12 xl:gap-20 items-center">
 
-                    <input
-                      id="name"
-                      name="name"
-                      type="text"
-                      required
-                      placeholder={t.contact.form.namePlaceholder}
-                      className="w-full border border-zinc-800 bg-zinc-950 px-4 py-4 text-sm text-white outline-none transition-colors placeholder:text-zinc-700 focus:border-amber-500"
-                    />
-                  </div>
+              {/* Left: Hero Content */}
+              <section className="space-y-8 text-center lg:text-left">
 
-                  {/* Phone */}
-                  <div>
-                    <label
-                      htmlFor="phone"
-                      className="mb-2 block text-xs font-bold uppercase tracking-[0.15em] text-zinc-400"
-                    >
-                      {t.contact.form.phone}
-                    </label>
-
-                    <input
-                      id="phone"
-                      name="phone"
-                      type="tel"
-                      required
-                      placeholder={t.contact.form.phonePlaceholder}
-                      className="w-full border border-zinc-800 bg-zinc-950 px-4 py-4 text-sm text-white outline-none transition-colors placeholder:text-zinc-700 focus:border-amber-500"
-                    />
-                  </div>
-
-                  {/* Email */}
-                  <div>
-                    <label
-                      htmlFor="email"
-                      className="mb-2 block text-xs font-bold uppercase tracking-[0.15em] text-zinc-400"
-                    >
-                      {t.contact.form.email}
-                    </label>
-
-                    <input
-                      id="email"
-                      name="email"
-                      type="email"
-                      placeholder={t.contact.form.emailPlaceholder}
-                      className="w-full border border-zinc-800 bg-zinc-950 px-4 py-4 text-sm text-white outline-none transition-colors placeholder:text-zinc-700 focus:border-amber-500"
-                    />
-                  </div>
-
-                  {/* Program */}
-                  <div>
-                    <label
-                      htmlFor="program"
-                      className="mb-2 block text-xs font-bold uppercase tracking-[0.15em] text-zinc-400"
-                    >
-                      {t.contact.form.program}
-                    </label>
-
-                    <select
-                      id="program"
-                      name="program"
-                      defaultValue=""
-                      className="w-full appearance-none border border-zinc-800 bg-zinc-950 px-4 py-4 text-sm text-white outline-none transition-colors focus:border-amber-500"
-                    >
-                      <option value="" disabled>
-                        {t.contact.form.programPlaceholder}
-                      </option>
-
-                      <option value="mma">MMA</option>
-                      <option value="mma-advanced">MMA Advanced</option>
-                      <option value="grappling">Grappling</option>
-                      <option value="striking">Striking / Muay Thai</option>
-                      <option value="personal">
-                        1:1 Training
-                      </option>
-                    </select>
-                  </div>
-
-                  {/* Message */}
-                  <div>
-                    <label
-                      htmlFor="message"
-                      className="mb-2 block text-xs font-bold uppercase tracking-[0.15em] text-zinc-400"
-                    >
-                      {t.contact.form.message}
-                    </label>
-
-                    <textarea
-                      id="message"
-                      name="message"
-                      rows={5}
-                      placeholder={t.contact.form.messagePlaceholder}
-                      className="w-full resize-none border border-zinc-800 bg-zinc-950 px-4 py-4 text-sm text-white outline-none transition-colors placeholder:text-zinc-700 focus:border-amber-500"
-                    />
-                  </div>
-
-                  {/* Submit */}
-                  <button
-                    type="submit"
-                    className="group flex w-full items-center justify-between bg-amber-500 px-6 py-4 text-xs font-black uppercase tracking-[0.15em] text-black transition-colors duration-300 hover:bg-amber-400"
-                  >
-                    <span>{t.contact.form.button}</span>
-
-                    <ArrowUpRight
-                      size={18}
-                      className="transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-1"
-                    />
-                  </button>
-                </form>
-              )}
-            </div>
-
-            {/* ==================== INFO ==================== */}
-            <div>
-              <div className="mb-10">
-                <div className="mb-5 flex items-center gap-3">
-                  <span className="h-px w-10 bg-amber-500" />
-
-                  <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-500">
-                    {t.contact.info.label}
+                <div className="inline-flex items-center gap-3 border border-white/20 px-4 py-2">
+                  <span className="w-2 h-2 bg-white rounded-full animate-pulse" />
+                  <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-zinc-300">
+                    Registration is open
                   </span>
                 </div>
 
-                <h2 className="text-3xl font-black uppercase tracking-tight sm:text-4xl">
-                  {t.contact.info.title}
-                </h2>
-              </div>
+                <div className="space-y-5">
+                  <h1 className="text-5xl sm:text-6xl md:text-7xl xl:text-8xl font-black uppercase tracking-tighter leading-[0.88]">
+                    JOIN THE
+                    <br />
+                    <span className="text-zinc-500 italic">
+                      TEAM.
+                    </span>
+                  </h1>
 
-              {/* Contact Details */}
-              <div className="space-y-3">
-                {/* Phone */}
-                <a
-                  href="tel:+84123456789"
-                  className="group flex items-center gap-5 border border-zinc-800 bg-zinc-950 p-5 transition-colors hover:border-amber-500/50"
-                >
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-amber-500 text-black">
-                    <Phone size={18} />
-                  </div>
-
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-600">
-                      {t.contact.info.phoneLabel}
-                    </p>
-
-                    <p className="mt-1 text-sm font-bold text-white transition-colors group-hover:text-amber-500">
-                      +84 123 456 789
-                    </p>
-                  </div>
-                </a>
-
-                {/* Email */}
-                <a
-                  href="mailto:champmma@gmail.com"
-                  className="group flex items-center gap-5 border border-zinc-800 bg-zinc-950 p-5 transition-colors hover:border-amber-500/50"
-                >
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-amber-500 text-black">
-                    <Mail size={18} />
-                  </div>
-
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-600">
-                      {t.contact.info.emailLabel}
-                    </p>
-
-                    <p className="mt-1 text-sm font-bold text-white transition-colors group-hover:text-amber-500">
-                      champmma@gmail.com
-                    </p>
-                  </div>
-                </a>
-
-                {/* Address */}
-                <div className="flex items-center gap-5 border border-zinc-800 bg-zinc-950 p-5">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-amber-500 text-black">
-                    <MapPin size={18} />
-                  </div>
-
-                  <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-600">
-                      {t.contact.info.addressLabel}
-                    </p>
-
-                    <p className="mt-1 text-sm font-bold leading-6 text-white">
-                      {t.contact.info.address}
-                    </p>
-                  </div>
+                  <p className="text-zinc-400 text-sm md:text-base max-w-lg mx-auto lg:mx-0 leading-relaxed">
+                    Your journey starts here. Whether you're stepping
+                    onto the mats for the first time or preparing to
+                    compete, there's a place for you at Vietnam Top Team.
+                  </p>
                 </div>
-              </div>
 
-              {/* ==================== MAP ==================== */}
-              <div className="mt-6 overflow-hidden border border-zinc-800 bg-zinc-950">
-                <div className="relative h-[320px] w-full">
-                  <iframe
-                    src="https://www.google.com/maps?q=Hanoi,Vietnam&output=embed"
-                    width="100%"
-                    height="100%"
-                    style={{ border: 0 }}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    title="Champ MMA Location"
-                  />
+                <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+
+                  <a
+                    href="#registration"
+                    className="bg-white text-black hover:bg-zinc-200 font-black uppercase tracking-widest text-xs h-14 px-8 flex items-center justify-center gap-3 transition-colors md:skew-x-[-12deg]"
+                  >
+                    <span className="md:skew-x-[12deg] flex items-center gap-3">
+                      Start registration
+                      <ArrowRight className="w-4 h-4" />
+                    </span>
+                  </a>
+
+                  <a
+                    href={SCHEDULE_URL}
+                    className="border border-white/40 text-white hover:bg-white hover:text-black font-bold uppercase tracking-widest text-xs h-14 px-8 flex items-center justify-center transition-colors"
+                  >
+                    View schedule
+                  </a>
+
                 </div>
-              </div>
+
+                {/* Stats */}
+                <div className="pt-8 border-t border-white/20 grid grid-cols-3 gap-4 max-w-lg mx-auto lg:mx-0">
+
+                  <div>
+                    <p className="text-2xl md:text-3xl font-black">
+                      500+
+                    </p>
+                    <p className="text-[9px] md:text-[10px] text-zinc-500 uppercase tracking-widest mt-2 font-bold">
+                      Members
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-2xl md:text-3xl font-black">
+                      10+
+                    </p>
+                    <p className="text-[9px] md:text-[10px] text-zinc-500 uppercase tracking-widest mt-2 font-bold">
+                      Coaches
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-2xl md:text-3xl font-black">
+                      24/7
+                    </p>
+                    <p className="text-[9px] md:text-[10px] text-zinc-500 uppercase tracking-widest mt-2 font-bold">
+                      Access
+                    </p>
+                  </div>
+
+                </div>
+              </section>
+
+              {/* Right: Registration Form */}
+              <section
+                id="registration"
+                className="bg-black/75 backdrop-blur-xl border border-white/15 p-6 md:p-9 shadow-2xl"
+              >
+
+                {submitted ? (
+
+                  <div className="min-h-[500px] flex flex-col items-center justify-center text-center space-y-6">
+
+                    <div className="w-20 h-20 border border-white/30 flex items-center justify-center">
+                      <CheckCircle2 className="w-9 h-9 text-white" />
+                    </div>
+
+                    <div className="space-y-3">
+                      <p className="text-xs font-bold tracking-[0.3em] uppercase text-zinc-500">
+                        Registration received
+                      </p>
+
+                      <h2 className="text-3xl md:text-4xl font-black uppercase tracking-tight">
+                        You're on
+                        <br />
+                        the team.
+                      </h2>
+
+                      <p className="text-sm text-zinc-400 max-w-xs leading-relaxed">
+                        Thank you for registering. Our team will
+                        contact you shortly.
+                        <br />
+                        Cảm ơn bạn đã đăng ký!
+                      </p>
+                    </div>
+
+                    <a
+                      href="/"
+                      className="text-xs uppercase font-bold tracking-widest border-b border-white/40 pb-1 hover:border-white transition-colors"
+                    >
+                      Back to home
+                    </a>
+
+                  </div>
+
+                ) : (
+
+                  <form onSubmit={handleSubmit} className="space-y-6">
+
+                    {/* Form Heading */}
+                    <div className="space-y-3 pb-5 border-b border-white/10">
+                      <p className="text-[10px] font-bold tracking-[0.3em] uppercase text-zinc-500">
+                        Vietnam Top Team / Registration
+                      </p>
+
+                      <h2 className="text-2xl md:text-3xl font-black uppercase tracking-tight">
+                        Start your journey.
+                      </h2>
+
+                      <p className="text-xs text-zinc-500">
+                        Fill in your details and we'll get in touch.
+                        <br />
+                        Đăng ký tập thử miễn phí.
+                      </p>
+                    </div>
+
+                    {/* Name */}
+                    <div className="space-y-2">
+                      <label className={labelClass}>
+                        Full name / Họ và tên
+                      </label>
+
+                      <div className="flex items-center border border-white/15 bg-white/5 focus-within:border-white/70 transition-colors">
+                        <User className="w-4 h-4 text-zinc-500 ml-4 shrink-0" />
+
+                        <input
+                          name="name"
+                          required
+                          placeholder="Your full name"
+                          className="w-full bg-transparent p-4 text-sm text-white outline-none placeholder:text-zinc-500"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Phone */}
+                    <div className="space-y-2">
+                      <label className={labelClass}>
+                        Phone number / Số điện thoại
+                      </label>
+
+                      <div className="flex items-center border border-white/15 bg-white/5 focus-within:border-white/70 transition-colors">
+                        <Phone className="w-4 h-4 text-zinc-500 ml-4 shrink-0" />
+
+                        <input
+                          name="phone"
+                          type="tel"
+                          required
+                          placeholder="+84..."
+                          className="w-full bg-transparent p-4 text-sm text-white outline-none placeholder:text-zinc-500"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Email */}
+                    <div className="space-y-2">
+                      <label className={labelClass}>
+                        Email address / Email
+                      </label>
+
+                      <div className="flex items-center border border-white/15 bg-white/5 focus-within:border-white/70 transition-colors">
+                        <Mail className="w-4 h-4 text-zinc-500 ml-4 shrink-0" />
+
+                        <input
+                          name="email"
+                          type="email"
+                          required
+                          placeholder="you@example.com"
+                          className="w-full bg-transparent p-4 text-sm text-white outline-none placeholder:text-zinc-500"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Class */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-3">
+                        <label className={labelClass}>
+                          Class / Lớp tập
+                        </label>
+
+                        <a
+                          href={SCHEDULE_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[10px] text-white hover:text-zinc-400 uppercase tracking-widest font-bold transition-colors"
+                        >
+                          See schedule →
+                        </a>
+                      </div>
+
+                      <input
+                        name="class"
+                        type="text"
+                        required
+                        placeholder="Enter your preferred class"
+                        className={inputClass}
+                      />
+                    </div>
+
+                    {/* Preferred Time */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-3">
+                        <label className={labelClass}>
+                          Preferred time / Giờ tập
+                        </label>
+
+                        <a
+                          href={SCHEDULE_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[10px] text-white hover:text-zinc-400 uppercase tracking-widest font-bold transition-colors"
+                        >
+                          See schedule →
+                        </a>
+                      </div>
+
+                      <input
+                        name="time"
+                        type="text"
+                        required
+                        placeholder="e.g. 6:00 PM / Ví dụ: 18:00"
+                        className={inputClass}
+                      />
+                    </div>
+
+                    {/* Message */}
+                    <div className="space-y-2">
+                      <label className={labelClass}>
+                        Additional message / Lời nhắn
+                      </label>
+
+                      <div className="flex items-start border border-white/15 bg-white/5 focus-within:border-white/70 transition-colors">
+                        <MessageSquare className="w-4 h-4 text-zinc-500 ml-4 mt-5 shrink-0" />
+
+                        <textarea
+                          name="message"
+                          rows={3}
+                          placeholder="Tell us more..."
+                          className="w-full bg-transparent p-4 text-sm text-white outline-none resize-none placeholder:text-zinc-500"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Error */}
+                    {error && (
+                      <p className="text-red-400 text-xs">{error}</p>
+                    )}
+
+                    {/* Submit */}
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      className="w-full flex items-center justify-center gap-3 bg-white hover:bg-zinc-200 disabled:opacity-50 text-black py-5 font-black uppercase tracking-widest text-xs transition-colors md:skew-x-[-5deg]"
+                    >
+                      <span className="flex items-center gap-3">
+                        {loading ? "Submitting..." : "Submit registration"}
+                        <ArrowRight className="w-4 h-4" />
+                      </span>
+                    </button>
+
+                    <p className="text-[9px] text-zinc-600 text-center uppercase tracking-wider leading-relaxed">
+                      By submitting, you agree to be contacted
+                      regarding your registration.
+                    </p>
+
+                  </form>
+                )}
+              </section>
+
             </div>
           </div>
         </div>
-      </section>
 
-      {/* ==================== BOTTOM CTA ==================== */}
-      <section className="border-t border-zinc-900 px-6 py-20 sm:px-8 lg:px-12 lg:py-24">
-        <div className="mx-auto max-w-4xl text-center">
-          <span className="text-xs font-bold uppercase tracking-[0.25em] text-amber-500">
-            Champ MMA
-          </span>
+        {/* Footer */}
+        <footer className="relative z-10 border-t border-white/10">
+          <div className="max-w-7xl mx-auto px-6 py-5 flex flex-col sm:flex-row justify-between gap-3 text-[9px] text-zinc-600 uppercase tracking-[0.2em]">
+            <span>Vietnam Top Team</span>
+            <span>MMA • Brazilian Jiu-Jitsu • Muay Thai</span>
+          </div>
+        </footer>
 
-          <h2 className="mt-5 text-4xl font-black uppercase tracking-tight sm:text-5xl lg:text-6xl">
-            {t.contact.cta.title}
-          </h2>
-
-          <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-zinc-400 sm:text-base">
-            {t.contact.cta.description}
-          </p>
-
-          <a
-            href="tel:+84123456789"
-            className="mt-8 inline-flex items-center gap-3 bg-amber-500 px-7 py-4 text-xs font-black uppercase tracking-[0.15em] text-black transition-colors hover:bg-amber-400"
-          >
-            <Phone size={16} />
-            {t.contact.cta.button}
-          </a>
-        </div>
-      </section>
+      </div>
     </main>
-  );
+  )
 }
